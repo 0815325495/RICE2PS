@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สรุปค่าใช้จ่าย</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid #d1d5db;
+            position: relative;
+        }
+        .input-field {
+            background-color: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            text-align: right;
+            outline: none;
+            padding: 0.5rem 0.5rem;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s;
+        }
+        .input-field:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+        }
+        .textarea-field {
+            background-color: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            outline: none;
+            padding: 0.5rem 0.5rem;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s;
+            resize: none;
+        }
+        .textarea-field:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+        }
+        .message-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 2rem;
+            background-color: #fff;
+            border-radius: 1rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            display: none;
+            text-align: center;
+        }
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            display: none;
+        }
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #3b82f6;
+            animation: spin 1s ease infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+    <div id="messageBox" class="message-box hidden">
+        <p id="messageText" class="text-xl font-medium text-gray-800 mb-4"></p>
+        <button id="messageCloseButton" class="bg-blue-500 text-white font-medium py-2 px-6 rounded-lg hover:bg-blue-600 transition-colors">ตกลง</button>
+    </div>
+
+    <div class="container">
+        <!-- Connection Status & User ID -->
+        <div class="flex justify-between items-center mb-4">
+            <div id="connectionStatus" class="flex items-center space-x-2 text-sm text-gray-500">
+                <span class="status-dot w-3 h-3 rounded-full bg-yellow-500 animate-pulse"></span>
+                <span id="connectionStatusText">กำลังเชื่อมต่อ...</span>
+            </div>
+            <div id="userIdDisplay" class="text-xs text-gray-400 truncate max-w-[200px]"></div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="flex justify-end gap-2 mb-4">
+            <button id="shareButton" class="bg-green-500 text-white font-medium py-2 px-4 rounded-lg shadow-md hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all duration-200">
+                ส่ง LINE
+            </button>
+        </div>
+
+        <div id="contentToCapture">
+            <!-- Header section -->
+            <h1 class="text-3xl font-bold text-center mb-2 text-gray-800">สรุปค่าใช้จ่าย</h1>
+            <h2 class="text-xl font-medium text-gray-700 mb-4 text-center">
+                รายการค่าข้าวเรือตู้ท่า A2A3 และ B3 + YARD BYD
+            </h2>
+
+            <!-- Date range selection -->
+            <div class="mb-4 text-center">
+                <label for="reportDate" class="font-medium text-gray-700">รายงาน ณ วันที่:</label>
+                <input type="date" id="reportDate" class="ml-2 p-2 rounded-lg border border-gray-300 shadow-sm">
+            </div>
+            <div class="mb-4 text-center space-x-2">
+                <label for="startDateInput" class="font-medium text-gray-700">สรุปช่วงวันที่:</label>
+                <input type="date" id="startDateInput" class="p-2 rounded-lg border border-gray-300 shadow-sm">
+                <span>ถึง</span>
+                <input type="date" id="endDateInput" class="p-2 rounded-lg border border-gray-300 shadow-sm">
+                <button id="summarizeButton" class="bg-blue-500 text-white font-medium py-2 px-4 rounded-lg shadow-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200">
+                    สรุป
+                </button>
+            </div>
+
+            <div class="overflow-x-auto rounded-lg shadow-lg border border-gray-300">
+                <table class="min-w-full bg-white rounded-lg">
+                    <thead id="tableHeader" class="text-gray-700 uppercase text-lg bg-gray-200">
+                        <tr>
+                            <th scope="col" class="py-3 text-center w-[10%]">ลำดับ</th>
+                            <th scope="col" class="py-3 text-left w-[30%] px-4">รายการ</th>
+                            <th scope="col" class="py-3 text-center w-[20%]">จำนวน</th>
+                            <th scope="col" class="py-3 text-center w-[40%] px-4">จำนวนเงิน (บาท)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="mainExpenseBody">
+                        <!-- Initial data rows populated by JavaScript -->
+                    </tbody>
+                    <thead id="extraTableHeader" class="text-gray-700 uppercase text-lg bg-purple-100 border-t border-gray-200">
+                            <tr>
+                                <th scope="col" class="py-3 text-center w-[10%]">ลำดับ</th>
+                                <th scope="col" class="py-3 text-left w-[30%] px-4">+ค่าใช้จ่ายเพิ่มเติม</th>
+                                <th scope="col" class="py-3 text-center w-[20%]"></th>
+                                <th scope="col" class="py-3 text-center w-[40%] px-4">จำนวนเงิน (บาท)</th>
+                            </tr>
+                    </thead>
+                    <tbody id="extraExpenseBody">
+                        <!-- Extra expense rows will be added here by JavaScript -->
+                    </tbody>
+                    <tfoot>
+                        <tr class="font-bold text-gray-900 border-t-2 border-gray-300">
+                            <td colspan="4" class="px-6 py-3 text-right text-lg">
+                                <div class="flex items-center justify-end space-x-4">
+                                    <div>ยอดรวมค่าใช้จ่ายเพิ่มเติม <span id="totalExtraAmountDisplay" class="font-normal text-purple-600">0 บาท</span></div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="font-bold text-gray-900 border-t border-gray-200">
+                            <td colspan="4" class="px-6 py-3 text-center text-2xl">
+                                <div class="flex items-center justify-center space-x-4">
+                                    <div>ยอดรวมทั้งหมด <span id="grandTotalAmount" class="font-normal text-green-600">0 บาท</span></div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            
+            <!-- New summary section for date range -->
+            <div id="dateRangeSummary" class="mt-8 p-6 bg-blue-50 border-2 border-blue-200 rounded-lg shadow-md hidden">
+                <h3 class="text-2xl font-bold text-center mb-2 text-blue-800">สรุปค่าใช้จ่าย</h3>
+                <h4 class="text-base font-medium text-center text-gray-700 mb-4">รายการค่าข้าวเรือตู้ท่า A2A3 และ B3 + YARD BYD</h4>
+                <div class="text-lg text-gray-800">
+                    <p class="font-medium">ช่วงวันที่: <span id="summaryDateRange" class="font-normal"></span></p>
+                    <hr class="my-2 border-blue-200">
+                    <h4 class="text-xl font-bold text-blue-700 mb-2">สรุปรายการหลัก</h4>
+                    <div id="mainItemSummary" class="mb-4">
+                        <!-- Main item summary will be populated here -->
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <p>ยอดรวมรายการหลัก:</p>
+                        <p class="font-bold text-green-600"><span id="summaryTotalMainAmount">0</span> บาท</p>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <p>จำนวนรวม:</p>
+                        <p class="font-bold text-blue-600"><span id="summaryTotalQuantity">0</span> กล่อง</p>
+                    </div>
+                    <hr class="my-2 border-blue-200">
+                    <h4 class="text-xl font-bold text-purple-700 mb-2">สรุปค่าใช้จ่ายเพิ่มเติม</h4>
+                    <div id="extraItemSummary" class="mb-4">
+                        <!-- Extra item summary will be populated here -->
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <p>ยอดรวมค่าใช้จ่ายเพิ่มเติม:</p>
+                        <p class="font-bold text-purple-600"><span id="summaryTotalExtraAmount">0</span> บาท</p>
+                    </div>
+                    <hr class="my-2 border-blue-200">
+                    <div class="flex justify-between items-center text-2xl font-bold text-gray-900">
+                        <p>ยอดรวมทั้งหมด:</p>
+                        <p class="text-green-600"><span id="summaryGrandTotal">0</span> บาท</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        
+        <div class="mt-8">
+            <button id="addExtraRowButton" class="w-full bg-blue-500 text-white font-medium py-2 px-4 rounded-lg shadow-lg hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200">
+                + เพิ่มรายการอื่นๆ
+            </button>
+        </div>
+    </div>
+
+    <script type="module">
+        // --- Firebase setup with Realtime Database ---
+        import { initializeApp, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getDatabase, ref, set, onValue, get, query, orderByKey, startAt, endAt } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+
+        // Set log level for detailed console messages.
+        setLogLevel('debug');
+        
+        // Use the configuration provided by the user, including the databaseURL
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : {
+              apiKey: "AIzaSyAv0dWXbEROp-a1V6BzrzNraHOf21fni28",
+              authDomain: "rice2ps.firebaseapp.com",
+              databaseURL: "https://rice2ps-default-rtdb.asia-southeast1.firebasedatabase.app",
+              projectId: "rice2ps",
+              storageBucket: "rice2ps.appspot.com",
+              messagingSenderId: "579541244964",
+              appId: "1:579541244964:web:28916cd6d5a1329ee24cb1",
+              measurementId: "G-LCGMDBKRQV"
+            };
+        
+        const rawAppId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const appId = rawAppId.replace(/\./g, '_'); // Replace characters invalid for RTDB paths
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app); // Initialize Realtime Database
+        
+        let userId = null;
+        let unsubscribe = null; // Variable to hold the onValue listener function
+
+        function showMessageBox(message) {
+            const msgBox = document.getElementById('messageBox');
+            const msgText = document.getElementById('messageText');
+            msgText.textContent = message;
+            msgBox.classList.remove('hidden');
+        }
+
+        function updateConnectionStatus(status, state) { // state can be 'connecting', 'connected', 'error'
+            const statusDiv = document.getElementById('connectionStatus');
+            const statusDot = statusDiv.querySelector('.status-dot');
+            const statusText = document.getElementById('connectionStatusText');
+            const userIdDisplay = document.getElementById('userIdDisplay');
+            
+            statusText.textContent = status;
+            
+            statusDot.classList.remove('bg-yellow-500', 'animate-pulse', 'bg-red-500', 'bg-green-500');
+
+            switch (state) {
+                case 'connected':
+                    statusDot.classList.add('bg-green-500');
+                    if (userId) {
+                        userIdDisplay.textContent = `User ID: ${userId}`;
+                    }
+                    break;
+                case 'error':
+                    statusDot.classList.add('bg-red-500');
+                    userIdDisplay.textContent = '';
+                    break;
+                case 'connecting':
+                default:
+                    statusDot.classList.add('bg-yellow-500', 'animate-pulse');
+                    userIdDisplay.textContent = '';
+                    break;
+            }
+        }
+        
+        // Listen for connection state changes
+        const connectedRef = ref(db, '.info/connected');
+        onValue(connectedRef, (snap) => {
+          if (snap.val() === true) {
+            if(auth.currentUser) {
+                updateConnectionStatus('เชื่อมต่อกับ Realtime Database แล้ว', 'connected');
+            } else {
+                 updateConnectionStatus('กำลังตรวจสอบสิทธิ์ผู้ใช้...', 'connecting');
+            }
+          } else {
+            updateConnectionStatus('เชื่อมต่อ Realtime Database ไม่สำเร็จ', 'error');
+          }
+        });
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                userId = user.uid;
+                console.log("Firebase Auth Ready. User ID:", userId);
+                updateConnectionStatus('เชื่อมต่อกับ Realtime Database แล้ว', 'connected');
+                setupUIAndEventListeners();
+                setupDatabaseListener();
+            } else {
+                updateConnectionStatus('กำลังลงชื่อเข้าใช้...', 'connecting');
+                try {
+                    if (initialAuthToken) {
+                        await signInWithCustomToken(auth, initialAuthToken);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                } catch (error) {
+                    console.error("Authentication Error:", error);
+                    updateConnectionStatus('การยืนยันตัวตนล้มเหลว', 'error');
+                }
+            }
+        });
+        
+        function clearSummary() {
+            const dateRangeSummary = document.getElementById('dateRangeSummary');
+            dateRangeSummary.classList.add('hidden');
+        }
+
+        function setupDatabaseListener() {
+            if (!userId) { // Check for userId to ensure auth is complete
+                console.error("User not authenticated. Cannot set up listener.");
+                return;
+            }
+            if (unsubscribe) {
+                unsubscribe(); // Unsubscribe from the previous listener
+            }
+
+            const reportDateInput = document.getElementById('reportDate');
+            const reportDate = reportDateInput.value;
+            if (!reportDate) {
+                console.warn("No report date selected.");
+                return;
+            }
+            
+            // Shared path for all users of this app instance, not segmented by userId
+            const dbRef = ref(db, `artifacts/${appId}/public/data/expenses_report/${reportDate}`);
+            
+            console.log("Realtime Database Path:", `artifacts/${appId}/public/data/expenses_report/${reportDate}`);
+            
+            unsubscribe = onValue(dbRef, (snapshot) => {
+                const activeElement = document.activeElement;
+                if (activeElement && (activeElement.classList.contains('input-field') || activeElement.classList.contains('textarea-field'))) {
+                    console.log("Skipping full re-render while user is typing.");
+                    return;
+                }
+
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    console.log("Real-time update from Database:", data);
+                    renderData(data);
+                } else {
+                    console.log("No data found for this date. Initializing with default data.");
+                    const initialData = {
+                        mainExpenses: [
+                            { item: 'BYD', quantity: 0, amount: 0 },
+                            { item: 'ท่า B3', quantity: 0, amount: 0 },
+                            { item: 'ท่า A2A3', quantity: 0, amount: 0 },
+                        ],
+                        extraExpenses: [
+                            { item: '', amount: 0 },
+                            { item: '', amount: 0 },
+                            { item: '', amount: 0 },
+                        ],
+                    };
+                    renderData(initialData);
+                }
+            }, (error) => {
+                console.error("Error listening to Database updates:", error);
+                updateConnectionStatus('ไม่มีสิทธิ์เข้าถึงข้อมูล', 'error');
+            });
+        }
+
+        function renderData(data) {
+            const mainExpenseBody = document.getElementById('mainExpenseBody');
+            const extraExpenseBody = document.getElementById('extraExpenseBody');
+            mainExpenseBody.innerHTML = '';
+            extraExpenseBody.innerHTML = '';
+
+            if (data && data.mainExpenses) {
+                data.mainExpenses.forEach(item => addMainRow(item));
+            }
+            if (data && data.extraExpenses && data.extraExpenses.length > 0) {
+                data.extraExpenses.forEach(item => addExtraRow(item));
+            }
+            calculateTotal();
+        }
+
+        function setupUIAndEventListeners() {
+            const reportDateInput = document.getElementById('reportDate');
+            if (!reportDateInput.value) {
+                reportDateInput.valueAsDate = new Date();
+            }
+            
+            const startDateInput = document.getElementById('startDateInput');
+            const endDateInput = document.getElementById('endDateInput');
+            if (!startDateInput.value || !endDateInput.value) {
+                const today = new Date().toISOString().split('T')[0];
+                startDateInput.value = today;
+                endDateInput.value = today;
+            }
+
+            updateHeaderColor();
+            reportDateInput.addEventListener('change', () => {
+                updateHeaderColor();
+                setupDatabaseListener();
+                clearSummary();
+            });
+
+            document.getElementById('messageCloseButton').addEventListener('click', () => {
+                document.getElementById('messageBox').classList.add('hidden');
+            });
+
+            let debounceTimer;
+            document.addEventListener('input', (event) => {
+                if (event.target.classList.contains('input-field') || event.target.classList.contains('textarea-field')) {
+                    calculateTotal();
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(() => {
+                        saveDataToDatabase(collectDataFromUI());
+                    }, 1000);
+                }
+            });
+
+            const addExtraRowButton = document.getElementById('addExtraRowButton');
+            if (addExtraRowButton) {
+                addExtraRowButton.addEventListener('click', () => {
+                    const currentData = collectDataFromUI();
+                    if (!currentData.extraExpenses) {
+                        currentData.extraExpenses = [];
+                    }
+                    currentData.extraExpenses.push({ item: '', amount: 0 });
+                    saveDataToDatabase(currentData);
+                });
+            }
+
+            const shareButton = document.getElementById('shareButton');
+            if (shareButton) {
+                shareButton.addEventListener('click', shareToLine);
+            }
+            
+            const summarizeButton = document.getElementById('summarizeButton');
+            if (summarizeButton) {
+                summarizeButton.addEventListener('click', summarizeDateRange);
+            }
+
+            document.addEventListener('click', (event) => {
+                if (event.target.classList.contains('remove-row-button')) {
+                    const row = event.target.closest('.data-row');
+                    if (row) {
+                        const currentData = collectDataFromUI();
+                        const extraRows = Array.from(document.querySelectorAll('#extraExpenseBody .extra-row'));
+                        const index = extraRows.indexOf(row);
+                        if (index > -1) {
+                            currentData.extraExpenses.splice(index, 1);
+                            saveDataToDatabase(currentData);
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateHeaderColor() {
+            const reportDateInput = document.getElementById('reportDate');
+            const tableHeader = document.getElementById('tableHeader');
+            const extraTableHeader = document.getElementById('extraTableHeader');
+            const selectedDate = new Date(reportDateInput.value);
+            const dayOfWeek = selectedDate.getDay();
+            
+            tableHeader.className = 'text-gray-700 uppercase text-lg';
+            extraTableHeader.className = 'text-gray-700 uppercase text-lg border-t border-gray-200';
+            
+            switch (dayOfWeek) {
+                case 0: tableHeader.classList.add('bg-red-100'); extraTableHeader.classList.add('bg-red-100'); break;
+                case 1: tableHeader.classList.add('bg-yellow-100'); extraTableHeader.classList.add('bg-yellow-100'); break;
+                case 2: tableHeader.classList.add('bg-pink-100'); extraTableHeader.classList.add('bg-pink-100'); break;
+                case 3: tableHeader.classList.add('bg-green-100'); extraTableHeader.classList.add('bg-green-100'); break;
+                case 4: tableHeader.classList.add('bg-amber-100'); extraTableHeader.classList.add('bg-amber-100'); break;
+                case 5: tableHeader.classList.add('bg-blue-100'); extraTableHeader.classList.add('bg-blue-100'); break;
+                case 6: tableHeader.classList.add('bg-purple-100'); extraTableHeader.classList.add('bg-purple-100'); break;
+                default: tableHeader.classList.add('bg-gray-200'); extraTableHeader.classList.add('bg-gray-200');
+            }
+        }
+
+        function addMainRow(data = {}) {
+            const tableBody = document.getElementById('mainExpenseBody');
+            const newRow = document.createElement('tr');
+            const rowCount = tableBody.querySelectorAll('.data-row').length + 1;
+
+            newRow.classList.add('bg-white', 'border-b', 'border-gray-200', 'data-row');
+            
+            newRow.innerHTML = `
+                <td class="py-4 text-center font-medium text-gray-900 text-lg">${rowCount}</td>
+                <td class="py-4 text-sm text-gray-500 text-left px-4">
+                    <input type="text" value="${data.item || ''}" class="w-full bg-transparent outline-none text-lg">
+                </td>
+                <td class="py-4 text-sm text-gray-500 text-center">
+                    <div class="flex items-center justify-center gap-2">
+                        <input type="number" value="${data.quantity || ''}" class="input-field quantity w-16 text-xl text-center">
+                        <span class="text-xl">กล่อง</span>
+                    </div>
+                </td>
+                <td class="py-4 text-sm text-gray-500 text-right px-4">
+                    <div class="flex items-center justify-end gap-2">
+                        <input type="number" value="${data.amount || ''}" class="input-field amount w-24 text-xl">
+                        <span class="text-xl">บาท</span>
+                    </div>
+                </td>
+            `;
+
+            tableBody.appendChild(newRow);
+            
+            if (rowCount === 3) {
+                const summaryRow = document.createElement('tr');
+                summaryRow.classList.add('font-bold', 'text-gray-900', 'bg-gray-50', 'border-t', 'border-gray-200');
+                summaryRow.innerHTML = `
+                    <td colspan="4" class="px-6 py-3 text-right text-lg">
+                        <div class="flex items-center justify-end space-x-4">
+                            <div>รวม <span id="totalQuantity" class="font-normal text-blue-600">0 กล่อง</span></div>
+                            <div>เป็นจำนวนเงิน <span id="totalAmount" class="font-normal text-green-600">0 บาท</span></div>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(summaryRow);
+            }
+        }
+        
+        function addExtraRow(data = {}) {
+            const tableBody = document.getElementById('extraExpenseBody');
+            const newRow = document.createElement('tr');
+            const rowCount = tableBody.querySelectorAll('.extra-row').length + 1;
+
+            newRow.classList.add('bg-white', 'border-b', 'border-gray-200', 'data-row', 'extra-row');
+
+            newRow.innerHTML = `
+                <td class="py-4 text-center font-medium text-gray-900 text-lg">${rowCount}</td>
+                <td class="py-4 text-sm text-gray-500 text-left px-4" colspan="2">
+                    <textarea class="w-full textarea-field text-lg" rows="2">${data.item || ''}</textarea>
+                </td>
+                <td class="py-4 text-sm text-gray-500 text-right">
+                    <div class="flex items-center justify-end gap-2">
+                        <div class="flex items-center gap-2">
+                            <input type="number" value="${data.amount || ''}" class="input-field amount w-24 text-xl">
+                            <span class="text-xl">บาท</span>
+                        </div>
+                        <button class="remove-row-button bg-red-500 text-white font-medium py-1 px-2 rounded-lg shadow-md hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-all duration-200 text-base">ลบ</button>
+                    </div>
+                </td>
+            `;
+
+            tableBody.appendChild(newRow);
+            updateExtraRowNumbers();
+            calculateTotal();
+        }
+
+        function updateExtraRowNumbers() {
+            const extraRows = document.querySelectorAll('#extraExpenseBody .extra-row');
+            extraRows.forEach((row, index) => {
+                const numberCell = row.querySelector('td:first-child');
+                if (numberCell) {
+                    numberCell.textContent = index + 1;
+                }
+            });
+        }
+
+        function calculateTotal() {
+            const mainQuantities = document.querySelectorAll('#mainExpenseBody .quantity');
+            const mainAmounts = document.querySelectorAll('#mainExpenseBody .amount');
+            const extraAmounts = document.querySelectorAll('#extraExpenseBody .amount');
+            
+            const totalQuantity = Array.from(mainQuantities).reduce((sum, input) => sum + (parseInt(input.value) || 0), 0);
+            const totalMainAmount = Array.from(mainAmounts).reduce((sum, input) => sum + (parseFloat(input.value) || 0), 0);
+            const totalExtraAmount = Array.from(extraAmounts).reduce((sum, input) => sum + (parseFloat(input.value) || 0), 0);
+            const grandTotal = totalMainAmount + totalExtraAmount;
+
+            const totalQuantityElement = document.getElementById('totalQuantity');
+            if (totalQuantityElement) {
+                totalQuantityElement.textContent = totalQuantity.toLocaleString('th-TH') + ' กล่อง';
+            }
+            const totalAmountElement = document.getElementById('totalAmount');
+            if (totalAmountElement) {
+                totalAmountElement.textContent = totalMainAmount.toLocaleString('th-TH') + ' บาท';
+            }
+            const totalExtraAmountDisplayElement = document.getElementById('totalExtraAmountDisplay');
+            if (totalExtraAmountDisplayElement) {
+                totalExtraAmountDisplayElement.textContent = totalExtraAmount.toLocaleString('th-TH') + ' บาท';
+            }
+            const grandTotalAmountElement = document.getElementById('grandTotalAmount');
+            if (grandTotalAmountElement) {
+                grandTotalAmountElement.textContent = grandTotal.toLocaleString('th-TH') + ' บาท';
+            }
+        }
+
+        function collectDataFromUI() {
+            const mainExpenses = [];
+            document.querySelectorAll('#mainExpenseBody .data-row').forEach(row => {
+                const itemInput = row.querySelector('input[type="text"]');
+                const quantityInput = row.querySelector('.quantity');
+                const amountInput = row.querySelector('.amount');
+                if (itemInput && quantityInput && amountInput) {
+                    mainExpenses.push({
+                        item: itemInput.value,
+                        quantity: parseFloat(quantityInput.value) || 0,
+                        amount: parseFloat(amountInput.value) || 0
+                    });
+                }
+            });
+
+            const extraExpenses = [];
+            document.querySelectorAll('#extraExpenseBody .data-row.extra-row').forEach(row => {
+                const itemTextarea = row.querySelector('textarea');
+                const amountInput = row.querySelector('.amount');
+                if (itemTextarea && amountInput) {
+                    extraExpenses.push({
+                        item: itemTextarea.value,
+                        amount: parseFloat(amountInput.value) || 0
+                    });
+                }
+            });
+
+            return {
+                mainExpenses: mainExpenses,
+                extraExpenses: extraExpenses,
+                timestamp: Date.now()
+            };
+        }
+        
+        async function saveDataToDatabase(dataToSave) {
+            if (!userId) {
+                console.error("User not authenticated. Cannot save data.");
+                return;
+            }
+            const reportDate = document.getElementById('reportDate').value;
+            if (!reportDate) {
+                console.warn("Please select a date to save data.");
+                return;
+            }
+            
+            const dbRef = ref(db, `artifacts/${appId}/public/data/expenses_report/${reportDate}`);
+            
+            try {
+                await set(dbRef, dataToSave);
+                console.log("Data saved successfully to Realtime Database:", `artifacts/${appId}/public/data/expenses_report/${reportDate}`);
+            } catch (error) {
+                console.error("Error saving data to Realtime Database:", error);
+            }
+        }
+        
+        function formatDateThai(dateString) {
+            if (!dateString) return '';
+            const [year, month, day] = dateString.split('-');
+            const thaiYear = parseInt(year) + 543;
+            return `${day}/${month}/${thaiYear}`;
+        }
+
+        async function summarizeDateRange() {
+            const startDate = document.getElementById('startDateInput').value;
+            const endDate = document.getElementById('endDateInput').value;
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const dateRangeSummary = document.getElementById('dateRangeSummary');
+            const mainItemSummaryDiv = document.getElementById('mainItemSummary');
+            const extraItemSummaryDiv = document.getElementById('extraItemSummary');
+
+            if (!startDate || !endDate) {
+                showMessageBox('กรุณาเลือกช่วงวันที่ที่ต้องการสรุป');
+                return;
+            }
+            
+            loadingOverlay.style.display = 'flex';
+            dateRangeSummary.classList.add('hidden');
+            mainItemSummaryDiv.innerHTML = ''; // Clear previous summary
+            extraItemSummaryDiv.innerHTML = ''; // Clear previous summary
+
+            const reportsRef = ref(db, `artifacts/${appId}/public/data/expenses_report`);
+            const q = query(reportsRef, orderByKey(), startAt(startDate), endAt(endDate));
+
+            let grandTotal = 0;
+            let totalMainAmount = 0;
+            let totalExtraAmount = 0;
+            let totalQuantity = 0;
+
+            const mainSummary = {};
+            const extraSummaryMap = {};
+
+            try {
+                const snapshot = await get(q);
+                if (!snapshot.exists()) {
+                    showMessageBox(`ไม่พบข้อมูลสำหรับช่วงวันที่ ${formatDateThai(startDate)} ถึง ${formatDateThai(endDate)}`);
+                    loadingOverlay.style.display = 'none';
+                    return;
+                }
+
+                const reports = snapshot.val();
+                for (const date in reports) {
+                    const data = reports[date];
+                    if (data.mainExpenses) {
+                        data.mainExpenses.forEach(item => {
+                            if (mainSummary[item.item]) {
+                                mainSummary[item.item].quantity += item.quantity;
+                                mainSummary[item.item].amount += item.amount;
+                            } else {
+                                mainSummary[item.item] = { ...item };
+                            }
+                        });
+                    }
+                    if (data.extraExpenses) {
+                        data.extraExpenses.forEach(item => {
+                            if (extraSummaryMap[item.item]) {
+                                extraSummaryMap[item.item] += item.amount;
+                            } else {
+                                extraSummaryMap[item.item] = item.amount;
+                            }
+                        });
+                    }
+                }
+
+                // Populate main item summary breakdown
+                Object.values(mainSummary).forEach(item => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.classList.add('flex', 'justify-between', 'items-center', 'mb-1');
+                    itemDiv.innerHTML = `
+                        <p class="ml-4">${item.item} :</p>
+                        <p class="font-medium">${item.amount.toLocaleString('th-TH')} บาท (${item.quantity} กล่อง)</p>
+                    `;
+                    mainItemSummaryDiv.appendChild(itemDiv);
+                    
+                    totalMainAmount += item.amount;
+                    totalQuantity += item.quantity;
+                });
+                
+                // Populate extra item summary breakdown
+                Object.entries(extraSummaryMap).forEach(([item, amount]) => {
+                    if (item && amount > 0) { // Only show items with a name and amount
+                        const itemDiv = document.createElement('div');
+                        itemDiv.classList.add('flex', 'justify-between', 'items-center', 'mb-1');
+                        itemDiv.innerHTML = `
+                            <p class="ml-4">${item} :</p>
+                            <p class="font-medium">${amount.toLocaleString('th-TH')} บาท</p>
+                        `;
+                        extraItemSummaryDiv.appendChild(itemDiv);
+                    }
+                });
+
+
+                totalExtraAmount = Object.values(extraSummaryMap).reduce((sum, amount) => sum + amount, 0);
+                grandTotal = totalMainAmount + totalExtraAmount;
+
+                // Update the UI with the summary data
+                document.getElementById('summaryDateRange').textContent = `${formatDateThai(startDate)} ถึง ${formatDateThai(endDate)}`;
+                document.getElementById('summaryTotalMainAmount').textContent = totalMainAmount.toLocaleString('th-TH');
+                document.getElementById('summaryTotalQuantity').textContent = totalQuantity.toLocaleString('th-TH');
+                document.getElementById('summaryTotalExtraAmount').textContent = totalExtraAmount.toLocaleString('th-TH');
+                document.getElementById('summaryGrandTotal').textContent = grandTotal.toLocaleString('th-TH');
+                dateRangeSummary.classList.remove('hidden');
+
+            } catch (error) {
+                console.error("Error summarizing date range:", error);
+                showMessageBox('เกิดข้อผิดพลาดในการสรุปข้อมูล');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        }
+
+
+        async function shareToLine() {
+            const button = document.getElementById('shareButton');
+            const dateRangeSummary = document.getElementById('dateRangeSummary');
+
+            if (dateRangeSummary.classList.contains('hidden')) {
+                showMessageBox('กรุณากดปุ่ม "สรุป" ก่อน เพื่อสร้างสรุปยอดรวม');
+                return;
+            }
+
+            button.textContent = 'กำลังบันทึกภาพ...';
+            button.disabled = true;
+
+            try {
+                // Wait for a short moment to ensure all elements are rendered correctly
+                await new Promise(resolve => setTimeout(resolve, 50)); 
+
+                // Capture the summary section only
+                const canvas = await html2canvas(dateRangeSummary, {
+                    scale: 2,
+                    backgroundColor: '#ffffff'
+                });
+
+                const link = document.createElement('a');
+                link.download = 'summary.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            } catch (error) {
+                console.error("Error in shareToLine function:", error);
+                showMessageBox('เกิดข้อผิดพลาดในการบันทึกภาพ');
+            } finally {
+                button.textContent = 'ส่ง LINE';
+                button.disabled = false;
+            }
+        }
+
+        window.onload = setupUIAndEventListeners;
+    </script>
+</body>
+</html>
+
