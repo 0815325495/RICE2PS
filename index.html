@@ -96,8 +96,11 @@
         <div class="spinner"></div>
     </div>
     <div id="messageBox" class="message-box hidden">
-        <p id="messageText" class="text-xl font-medium text-gray-800 mb-4"></p>
-        <button id="messageCloseButton" class="bg-blue-500 text-white font-medium py-2 px-6 rounded-lg hover:bg-blue-600 transition-colors">ตกลง</button>
+        <p id="messageText" class="text-xl font-medium text-gray-800 mb-4 whitespace-pre-line"></p>
+        <div class="flex flex-wrap justify-center gap-2">
+            <a id="messageLink" href="#" target="_blank" rel="noopener" class="hidden bg-green-500 text-white font-medium py-2 px-6 rounded-lg hover:bg-green-600 transition-colors">เปิดแอป</a>
+            <button id="messageCloseButton" class="bg-blue-500 text-white font-medium py-2 px-6 rounded-lg hover:bg-blue-600 transition-colors">ตกลง</button>
+        </div>
     </div>
 
     <div class="container">
@@ -111,9 +114,14 @@
         </div>
         
         <!-- Action Buttons -->
-        <div class="flex justify-end gap-2 mb-4">
-            <button id="shareButton" class="bg-green-500 text-white font-medium py-2 px-4 rounded-lg shadow-md hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all duration-200">
+        <div class="flex flex-wrap justify-end gap-2 mb-4">
+            <button id="shareLineButton" class="flex items-center gap-2 bg-[#06C755] text-white font-medium py-2 px-4 rounded-lg shadow-md hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-[#06C755] focus:ring-offset-2 transition-all duration-200 disabled:opacity-60">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 5.72 2 10.3c0 4.1 3.55 7.54 8.35 8.19.33.07.77.22.88.5.1.26.07.66.03.92l-.14.85c-.04.25-.2.99.87.54 1.07-.45 5.76-3.39 7.86-5.81C21.2 13.8 22 12.15 22 10.3 22 5.72 17.52 2 12 2zM8.3 13.1H6.35a.35.35 0 0 1-.35-.35V8.9c0-.2.16-.35.35-.35h.5c.2 0 .35.16.35.35v3.05H8.3c.2 0 .35.16.35.35v.45c0 .2-.16.35-.35.35zm1.85-.35c0 .2-.16.35-.35.35h-.5a.35.35 0 0 1-.35-.35V8.9c0-.2.16-.35.35-.35h.5c.2 0 .35.16.35.35v3.85zm4.5 0c0 .2-.16.35-.35.35h-.5a.35.35 0 0 1-.28-.14l-1.72-2.33v2.12c0 .2-.16.35-.35.35h-.5a.35.35 0 0 1-.35-.35V8.9c0-.2.16-.35.35-.35h.53c.11 0 .21.05.28.14l1.69 2.31V8.9c0-.2.16-.35.35-.35h.5c.2 0 .35.16.35.35v3.85zm3.5-3.4c0 .2-.16.35-.35.35h-1.45v.56h1.45c.2 0 .35.16.35.35v.45c0 .2-.16.35-.35.35h-1.45v.56h1.45c.2 0 .35.16.35.35v.45c0 .2-.16.35-.35.35H15.9a.35.35 0 0 1-.35-.35V8.9c0-.2.16-.35.35-.35h2.3c.2 0 .35.16.35.35v.45z"/></svg>
                 ส่ง LINE
+            </button>
+            <button id="shareWhatsappButton" class="flex items-center gap-2 bg-[#25D366] text-white font-medium py-2 px-4 rounded-lg shadow-md hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-[#25D366] focus:ring-offset-2 transition-all duration-200 disabled:opacity-60">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.01-1.04 2.47s1.06 2.86 1.21 3.06c.15.2 2.09 3.2 5.07 4.49.71.3 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35zM12.05 21.5h-.01a9.4 9.4 0 0 1-4.8-1.32l-.34-.2-3.57.94.95-3.48-.22-.36a9.38 9.38 0 0 1-1.44-5.01c0-5.18 4.22-9.4 9.42-9.4a9.35 9.35 0 0 1 6.65 2.76 9.32 9.32 0 0 1 2.76 6.65c0 5.18-4.23 9.42-9.4 9.42zM20.46 3.55A11.75 11.75 0 0 0 12.05 0C5.5 0 .18 5.32.18 11.87c0 2.09.55 4.13 1.59 5.93L.08 24l6.34-1.66a11.83 11.83 0 0 0 5.63 1.43h.01c6.54 0 11.87-5.32 11.87-11.87 0-3.17-1.24-6.15-3.48-8.39z"/></svg>
+                ส่ง WhatsApp
             </button>
         </div>
 
@@ -262,10 +270,20 @@
         let userId = null;
         let unsubscribe = null; // Variable to hold the onValue listener function
 
-        function showMessageBox(message) {
+        function showMessageBox(message, link) {
             const msgBox = document.getElementById('messageBox');
             const msgText = document.getElementById('messageText');
+            const msgLink = document.getElementById('messageLink');
             msgText.textContent = message;
+            if (msgLink) {
+                if (link && link.url) {
+                    msgLink.href = link.url;
+                    msgLink.textContent = link.label || 'เปิดแอป';
+                    msgLink.classList.remove('hidden');
+                } else {
+                    msgLink.classList.add('hidden');
+                }
+            }
             msgBox.classList.remove('hidden');
         }
 
@@ -456,9 +474,14 @@
                 });
             }
 
-            const shareButton = document.getElementById('shareButton');
-            if (shareButton) {
-                shareButton.addEventListener('click', shareToLine);
+            const shareLineButton = document.getElementById('shareLineButton');
+            if (shareLineButton) {
+                shareLineButton.addEventListener('click', () => shareSummary('line'));
+            }
+
+            const shareWhatsappButton = document.getElementById('shareWhatsappButton');
+            if (shareWhatsappButton) {
+                shareWhatsappButton.addEventListener('click', () => shareSummary('whatsapp'));
             }
             
             const summarizeButton = document.getElementById('summarizeButton');
@@ -784,8 +807,94 @@
         }
 
 
-        async function shareToLine() {
-            const button = document.getElementById('shareButton');
+        // ---------- Share summary as an image to LINE / WhatsApp ----------
+
+        const SHARE_APPS = {
+            line: {
+                buttonId: 'shareLineButton',
+                label: 'ส่ง LINE',
+                name: 'LINE',
+                // Opens LINE's chat picker with the text already filled in
+                textUrl: (text) => `https://line.me/R/share?text=${encodeURIComponent(text)}`
+            },
+            whatsapp: {
+                buttonId: 'shareWhatsappButton',
+                label: 'ส่ง WhatsApp',
+                name: 'WhatsApp',
+                textUrl: (text) => `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`
+            }
+        };
+
+        function setShareButtonsDisabled(disabled) {
+            Object.values(SHARE_APPS).forEach(app => {
+                const btn = document.getElementById(app.buttonId);
+                if (btn) btn.disabled = disabled;
+            });
+        }
+
+        // Turn the summary box into a PNG File object
+        async function createSummaryImageFile() {
+            const dateRangeSummary = document.getElementById('dateRangeSummary');
+
+            // Give the browser a moment so everything is painted before capture
+            await new Promise(resolve => setTimeout(resolve, 50));
+
+            const canvas = await html2canvas(dateRangeSummary, {
+                scale: 2,
+                backgroundColor: '#ffffff',
+                useCORS: true
+            });
+
+            const blob = await new Promise((resolve, reject) => {
+                canvas.toBlob(b => b ? resolve(b) : reject(new Error('toBlob failed')), 'image/png');
+            });
+
+            const dateText = (document.getElementById('summaryDateRange').textContent || '').trim();
+            const fileName = `สรุปค่าใช้จ่าย${dateText ? ' ' + dateText.replace(/[\\/:*?"<>|]/g, '-') : ''}.png`;
+
+            return { file: new File([blob], fileName, { type: 'image/png' }), blob, fileName };
+        }
+
+        // Plain-text version, used as the share caption and as the desktop fallback
+        function buildSummaryText() {
+            const val = (id) => (document.getElementById(id)?.textContent || '0').trim();
+            return [
+                'สรุปค่าใช้จ่าย',
+                'รายการค่าข้าวเรือตู้ท่า A2A3 และ B3 + YARD BYD',
+                `ช่วงวันที่: ${val('summaryDateRange')}`,
+                `ยอดรวมรายการหลัก: ${val('summaryTotalMainAmount')} บาท`,
+                `จำนวนรวม: ${val('summaryTotalQuantity')} กล่อง`,
+                `ยอดรวมค่าใช้จ่ายเพิ่มเติม: ${val('summaryTotalExtraAmount')} บาท`,
+                `ยอดรวมทั้งหมด: ${val('summaryGrandTotal')} บาท`
+            ].join('\n');
+        }
+
+        function downloadBlob(blob, fileName) {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 10000);
+        }
+
+        async function copyImageToClipboard(blob) {
+            try {
+                if (navigator.clipboard && window.ClipboardItem) {
+                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                    return true;
+                }
+            } catch (e) {
+                console.warn('Clipboard copy not available:', e);
+            }
+            return false;
+        }
+
+        async function shareSummary(appKey) {
+            const app = SHARE_APPS[appKey];
+            const button = document.getElementById(app.buttonId);
             const dateRangeSummary = document.getElementById('dateRangeSummary');
 
             if (dateRangeSummary.classList.contains('hidden')) {
@@ -793,29 +902,49 @@
                 return;
             }
 
-            button.textContent = 'กำลังบันทึกภาพ...';
-            button.disabled = true;
+            const originalLabel = button.innerHTML;
+            button.textContent = 'กำลังสร้างรูปภาพ...';
+            setShareButtonsDisabled(true);
 
             try {
-                // Wait for a short moment to ensure all elements are rendered correctly
-                await new Promise(resolve => setTimeout(resolve, 50)); 
+                const { file, blob, fileName } = await createSummaryImageFile();
+                const text = buildSummaryText();
 
-                // Capture the summary section only
-                const canvas = await html2canvas(dateRangeSummary, {
-                    scale: 2,
-                    backgroundColor: '#ffffff'
-                });
+                // 1) Best case (mobile): open the phone's share sheet with the image
+                //    attached, then pick LINE or WhatsApp to send it into a chat.
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({
+                            files: [file],
+                            title: 'สรุปค่าใช้จ่าย',
+                            text: text
+                        });
+                        return;
+                    } catch (err) {
+                        if (err && err.name === 'AbortError') return; // user cancelled
+                        console.warn('navigator.share with file failed:', err);
+                    }
+                }
 
-                const link = document.createElement('a');
-                link.download = 'summary.png';
-                link.href = canvas.toDataURL('image/png');
-                link.click();
+                // 2) Fallback (desktop / unsupported browser): copy the image to the
+                //    clipboard, save a copy, and open the app with the text ready.
+                const copied = await copyImageToClipboard(blob);
+                downloadBlob(blob, fileName);
+
+                showMessageBox(
+                    `เบราว์เซอร์นี้ส่งรูปเข้า ${app.name} โดยตรงไม่ได้\n` +
+                    (copied
+                        ? `คัดลอกรูปไว้ในคลิปบอร์ดแล้ว — กด "เปิด ${app.name}" แล้ววาง (Ctrl+V) ในช่องแชทได้เลย`
+                        : `กด "เปิด ${app.name}" แล้วแนบรูปที่ดาวน์โหลดไว้ในช่องแชท`) +
+                    `\nไฟล์รูป: ${fileName}`,
+                    { url: app.textUrl(text), label: `เปิด ${app.name}` }
+                );
             } catch (error) {
-                console.error("Error in shareToLine function:", error);
-                showMessageBox('เกิดข้อผิดพลาดในการบันทึกภาพ');
+                console.error('Error in shareSummary function:', error);
+                showMessageBox('เกิดข้อผิดพลาดในการสร้างรูปภาพ');
             } finally {
-                button.textContent = 'ส่ง LINE';
-                button.disabled = false;
+                button.innerHTML = originalLabel;
+                setShareButtonsDisabled(false);
             }
         }
 
